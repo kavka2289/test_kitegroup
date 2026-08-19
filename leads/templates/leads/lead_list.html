@@ -1,0 +1,81 @@
+{% extends 'leads/base.html' %}
+{% load leads_extras %}
+
+{% block title %}Заявки{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>Заявки</h1>
+        <p class="muted">Все входящие обращения команды. Сейчас: {{ counts.all }}.</p>
+    </div>
+</section>
+
+<nav class="filters" aria-label="Фильтр по статусу">
+    <a class="chip {% if not current_status %}is-active{% endif %}" href="{% url 'leads:list' %}">
+        Все <span>{{ counts.all }}</span>
+    </a>
+    {% for value, label in status_choices %}
+        <a class="chip chip-{{ value }} {% if current_status == value %}is-active{% endif %}"
+           href="?status={{ value }}">
+            {{ label }} <span>{{ counts|get_item:value }}</span>
+        </a>
+    {% endfor %}
+</nav>
+
+{% if leads %}
+    <div class="table-wrap">
+        <table class="leads-table">
+            <thead>
+                <tr>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Источник</th>
+                    <th>Комментарий</th>
+                    <th>Создана</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lead in leads %}
+                    <tr>
+                        <td>
+                            <strong>{{ lead.name }}</strong>
+                        </td>
+                        <td>
+                            <a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>
+                        </td>
+                        <td>{{ lead.get_source_display }}</td>
+                        <td class="comment">{{ lead.comment|default:"—" }}</td>
+                        <td class="nowrap">{{ lead.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'leads:update_status' lead.pk %}" class="status-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <select name="status" class="status-select status-{{ lead.status }}" onchange="this.form.submit()">
+                                    {% for value, label in status_choices %}
+                                        <option value="{{ value }}" {% if lead.status == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <noscript>
+                                    <button type="submit" class="btn btn-small">Сохранить</button>
+                                </noscript>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty">
+        <h2>Пока нет заявок</h2>
+        {% if current_status %}
+            <p>В этом статусе ничего нет. <a href="{% url 'leads:list' %}">Показать все</a></p>
+        {% else %}
+            <p>Создайте первую заявку — она появится в этом списке.</p>
+            <a class="btn btn-primary" href="{% url 'leads:create' %}">Новая заявка</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

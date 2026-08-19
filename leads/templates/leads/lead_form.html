@@ -1,0 +1,49 @@
+{% extends 'leads/base.html' %}
+
+{% block title %}Новая заявка{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>Новая заявка</h1>
+        <p class="muted">Заполните контакты и источник — статус сразу будет «Новая».</p>
+    </div>
+</section>
+
+<form method="post" class="card form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <label>
+        <span>Имя</span>
+        {{ form.name }}
+        {{ form.name.errors }}
+    </label>
+
+    <label>
+        <span>Телефон</span>
+        {{ form.phone }}
+        {{ form.phone.errors }}
+    </label>
+
+    <label>
+        <span>Источник</span>
+        {{ form.source }}
+        {{ form.source.errors }}
+    </label>
+
+    <label>
+        <span>Комментарий</span>
+        {{ form.comment }}
+        {{ form.comment.errors }}
+    </label>
+
+    <div class="form-actions">
+        <a class="btn" href="{% url 'leads:list' %}">Отмена</a>
+        <button type="submit" class="btn btn-primary">Сохранить заявку</button>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Заявки{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'leads/styles.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'leads:list' %}">Учёт заявок</a>
+        <nav>
+            <a href="{% url 'leads:list' %}" {% if request.resolver_match.url_name == 'list' %}class="is-active"{% endif %}>Список</a>
+            <a class="btn btn-primary" href="{% url 'leads:create' %}">Новая заявка</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
