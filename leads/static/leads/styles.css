@@ -270,7 +270,7 @@ h1 {
 .btn-primary {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: #ffffffe2;
 }
 
 .btn-primary:hover {
