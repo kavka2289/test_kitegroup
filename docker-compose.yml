@@ -8,6 +8,7 @@ services:
       DJANGO_ALLOWED_HOSTS: "*"
       DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost:8000,http://127.0.0.1:8000"
       DJANGO_DATA_DIR: /app/data
+      CRM_API_KEY: ${CRM_API_KEY:-dev-crm-key}
     volumes:
       - sqlite_data:/app/data
     restart: unless-stopped

@@ -1,4 +1,6 @@
-from django.test import TestCase
+import json
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Lead
@@ -28,3 +30,37 @@ class LeadFlowTests(TestCase):
         })
         lead.refresh_from_db()
         self.assertEqual(lead.status, Lead.Status.SUCCESS)
+
+
+@override_settings(CRM_API_KEY='test-crm-key')
+class CrmLeadApiTests(TestCase):
+    def setUp(self):
+        self.url = reverse('leads:api_leads')
+        self.headers = {'X-API-Key': 'test-crm-key'}
+
+    def test_rejects_missing_api_key(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 401)
+
+    def test_create_and_list_leads(self):
+        create = self.client.post(
+            self.url,
+            data=json.dumps({
+                'name': 'Борис',
+                'phone': '+7 900 555-44-33',
+                'comment': 'Из CRM',
+            }),
+            content_type='application/json',
+            headers=self.headers,
+        )
+        self.assertEqual(create.status_code, 201)
+        body = create.json()
+        self.assertEqual(body['name'], 'Борис')
+        self.assertEqual(body['source'], Lead.Source.CRM)
+        self.assertEqual(body['status'], Lead.Status.NEW)
+
+        listing = self.client.get(self.url, headers=self.headers)
+        self.assertEqual(listing.status_code, 200)
+        data = listing.json()
+        self.assertEqual(data['count'], 1)
+        self.assertEqual(data['results'][0]['phone'], '+7 900 555-44-33')

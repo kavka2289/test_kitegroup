@@ -14,6 +14,7 @@ class Lead(models.Model):
         TELEGRAM = 'telegram', 'Telegram'
         EMAIL = 'email', 'Email'
         REFERRAL = 'referral', 'Рекомендация'
+        CRM = 'crm', 'CRM'
         OTHER = 'other', 'Другое'
 
     name = models.CharField('Имя', max_length=150)

@@ -139,6 +139,9 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Общий ключ для внешней CRM. В проде задаётся через переменную окружения.
+CRM_API_KEY = os.environ.get('CRM_API_KEY', 'dev-crm-key')
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
